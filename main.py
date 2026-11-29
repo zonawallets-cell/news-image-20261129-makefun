@@ -3,11 +3,13 @@
 
 Pure-stdlib Python program (no third-party packages). Draws a 1024x1024
 newspaper front page summing up the world news of Sunday 29 November 2026
-and writes it to $MAKEFUN_OUTPUT_DIR/entry.png (default: ./out/entry.png).
+- 33 dated stories across 6 continents - and writes it to
+$MAKEFUN_OUTPUT_DIR/entry.png (default: ./out/entry.png).
 
 The program runs twice and writes identical bytes: no network, no clock,
 no randomness. Every story on the page was reported on 29 November 2026
-(sources: Reuters, BBC, The New York Times, The Hindu, EFE, ANSA).
+(sources: Reuters, BBC, The New York Times, The Hindu, EFE, ANSA,
+AP, AFP, ABC, The Guardian).
 """
 
 import os
@@ -425,58 +427,74 @@ CONTENT_W = WIDTH - 2 * MARGIN  # 968
 
 # Every story below was reported on Sunday 29 November 2026.
 LEAD_BODY = ("Snap election: 38.7m voters pick 350 seats; 176 for a majority. "
-             "The PP leads the polls; Vox eyes a first taste of national "
-             "power since Franco.")
-OPEC_BODY = ("Ministers set 2027 quotas after the first capacity review, "
-             "as Hormuz mines rattle oil.")
+             "PP leads; Vox eyes first power since Franco.")
+OPEC_BODY = ("Ministers set 2027 quotas as Hormuz mines rattle oil.")
 
 ROW_A = [
     ("TAIPEI * REFERENDUM", "NUCLEAR YES IN TAIWAN",
-     "62% back nuclear power, 7.4m to 4.6m. KMT takes 11 of 22 local races.",
+     "62% back nuclear, 7.4m-4.6m. KMT wins 11 of 22.",
      icon_atom, BLUE),
     ("STRAIT OF HORMUZ", "TANKERS HIT MINES",
-     "Tankers explode and burn near Khasab as strait traffic strains.",
+     "Tankers burn off Khasab. Strait strains.",
      icon_ship, RED),
     ("QUITO * LOCAL VOTE", "ECUADOR VOTES TODAY",
-     "13.8m elect 5,749 local posts. Correa's party barred; mayors jailed.",
+     "13.8m pick 5,749 posts. Correa barred.",
      icon_pin, GREEN),
 ]
 
 ROW_B = [
     ("GAZA", "MSF BURIES TWO",
-     "Two watchmen killed outside a Gaza clinic. 17 MSF staff now dead.",
+     "Two killed at Gaza clinic. 17 MSF staff dead.",
      icon_cross, RED),
     ("UKRAINE", "DRONE SANK SHIP",
-     "Zelensky: the strike that sank the Merkury had no allied sign-off.",
+     "Zelensky: Merkury strike had no allied sign-off.",
      icon_drone, BLUE),
     ("AFGHANISTAN", "BLAST AT SCHOOL",
-     "Depot blast by a school kills 10 and wounds 110, mostly children.",
+     "School blast: 10 dead, 110 hurt, mostly children.",
      icon_blast, RED),
     ("CALIFORNIA", "QUAKE SHAKES LA",
-     "5.0 quake off the coast. Smoke seen at Chevron's El Segundo plant.",
+     "5.0 quake. Smoke at Chevron El Segundo plant.",
      icon_quake, GOLD),
 ]
 
 ROW_C = [
     ("SPORT", "SPAIN INTO FINAL",
-     "Alcaraz powers a 2-0 win over Britain in Bologna. Final awaits.",
+     "Alcaraz beats Britain 2-0. Final awaits.",
      icon_tennis, GREEN),
     ("TECH", "CLOUD HACKED",
-     "Hackers breach the US Air Force's Cloud One. Critical parts untouched.",
+     "Hackers breach Air Force cloud. Key parts safe.",
      icon_cloud, BLUE),
     ("ISRAEL", "UNITY TALK STALLS",
-     "Netanyahu offers Eisenkot the PM chair first. Rotation terms stall.",
+     "Netanyahu offers Eisenkot PM first.",
      icon_columns, GOLD),
     ("NEW ZEALAND", "DEADLOCK: KINGMAKER",
-     "Election ends hung. An outsider now holds the balance of power.",
+     "Hung election. An outsider holds the balance.",
      icon_columns, BLUE),
 ]
 
-ALSO_TODAY = [
-    "MACY'S 100TH PARADE, A DAY LATE",
-    "CHESS: GUKESH HELD TO A DRAW, 2-2",
-    "ECB: DE COS TO SUCCEED LAGARDE IN FEB",
-    "INDIA: DELIMITATION VOTE ROW",
+# 20 more dated stories, 5 columns x 4 rows. Headlines wrap to at most
+# two lines at scale 2 in 180 px (15 chars per line) - verified by test.
+MORE_TODAY = [
+    ("NEW YORK", "MACY'S PARADE, A DAY LATE", RED),
+    ("CHESS", "GUKESH HELD TO 2-2 DRAW", BLUE),
+    ("ECB", "DE COS TO LEAD ECB IN FEB", GOLD),
+    ("INDIA", "97 MPS' SEATS CHANGE", GREEN),
+    ("KUWAIT", "2 KILLED BY DRONE DEBRIS", RED),
+    ("SAUDI ARABIA", "HOUTHI MISSILES AT RIYADH", BLUE),
+    ("BRAZIL * NYT", "DUPED INTO RUSSIA WAR", GOLD),
+    ("FRANCE", "VIGILANTES FUEL FRANCE UNREST", GREEN),
+    ("UKRAINE", "UKRAINE DEEP STRIKES GROW", RED),
+    ("VENEZUELA", "VENEZUELA BOWS TO THE US", BLUE),
+    ("SYRIA * NYT", "FREED, STILL TRAPPED", GOLD),
+    ("CRICKET", "PANT TOPS WTC SIXES LIST", GREEN),
+    ("AI", "AI 'BOMBSHELL' ON ENCRYPTION", RED),
+    ("TECH", "DUROV: OLD IPHONES HACKED", BLUE),
+    ("SPACE", "HERA SEES DART CRATER UP CLOSE", GOLD),
+    ("USA", "IOWA WATER: NO LEAD FOUND", GREEN),
+    ("PAKISTAN", "LAHORE AQI TOPS 500 AGAIN", RED),
+    ("MYANMAR", "MYANMAR STRIKES KILL 30+", BLUE),
+    ("AUSTRALIA", "A$24M DEPOSITS VANISH", GOLD),
+    ("CANADA", "CANADIANS SEEK ENVOY OUT", GREEN),
 ]
 
 
@@ -497,16 +515,16 @@ def draw_page():
 
     # Masthead.
     c.text_centred(WIDTH // 2, 18, "THE WORLD TODAY", 7, INK)
-    c.hline(MARGIN, 76, CONTENT_W, INK, 3)
-    c.hline(MARGIN, 82, CONTENT_W, INK)
-    c.text_centred(WIDTH // 2, 92, "SUNDAY, 29 NOVEMBER 2026", 3, RED)
-    c.text_centred(WIDTH // 2, 118,
+    c.hline(MARGIN, 72, CONTENT_W, INK, 3)
+    c.hline(MARGIN, 78, CONTENT_W, INK)
+    c.text_centred(WIDTH // 2, 88, "SUNDAY, 29 NOVEMBER 2026", 3, RED)
+    c.text_centred(WIDTH // 2, 112,
                    "ALL THE WORLD'S NEWS * IN ONE PICTURE * SUNDAY EDITION",
                    2, GREY)
-    c.hline(MARGIN, 140, CONTENT_W, INK, 2)
+    c.hline(MARGIN, 134, CONTENT_W, INK, 2)
 
     # Lead story: Spain votes.
-    lx, ly, lw, lh = MARGIN, 150, 600, 192
+    lx, ly, lw, lh = MARGIN, 146, 600, 150
     c.rect(lx, ly, lw, lh, INK)
     c.fill_rect(lx, ly, lw, 4, RED)
     c.text(lx + 12, ly + 14, "SPAIN DECIDES * MADRID", 2, RED)
@@ -524,32 +542,35 @@ def draw_page():
     icon_barrel(c, rx + rw - 70, ly + lh - 70, 58, INK, GOLD)
 
     # Rows of stories.
-    c.hline(MARGIN, 352, CONTENT_W, INK)
+    c.hline(MARGIN, 304, CONTENT_W, INK)
     for i, (kicker, headline, body, icon, accent) in enumerate(ROW_A):
-        story_box(c, MARGIN + i * 328, 362, 312, 168,
+        story_box(c, MARGIN + i * 328, 312, 312, 140,
                   kicker, headline, body, icon, accent)
-    c.hline(MARGIN, 540, CONTENT_W, INK)
+    c.hline(MARGIN, 460, CONTENT_W, INK)
     for i, (kicker, headline, body, icon, accent) in enumerate(ROW_B):
-        story_box(c, MARGIN + i * 245, 550, 232, 168,
+        story_box(c, MARGIN + i * 245, 468, 232, 140,
                   kicker, headline, body, None, accent)
-    c.hline(MARGIN, 728, CONTENT_W, INK)
+    c.hline(MARGIN, 616, CONTENT_W, INK)
     for i, (kicker, headline, body, icon, accent) in enumerate(ROW_C):
-        story_box(c, MARGIN + i * 245, 738, 232, 168,
+        story_box(c, MARGIN + i * 245, 624, 232, 140,
                   kicker, headline, body, None, accent)
 
-    # Also today strip.
-    c.hline(MARGIN, 916, CONTENT_W, INK)
-    c.text(MARGIN, 928, "ALSO TODAY", 2, RED)
-    for i, item in enumerate(ALSO_TODAY):
-        ix = MARGIN + 130 + i * 210
-        c.fill_rect(ix, 928, 4, 48, RED)
-        c.paragraph(ix + 10, 928, item, 196, 2, INK, leading=16)
+    # More today: 20 briefs, 5 columns x 4 rows, 48 px pitch so the
+    # two-line headlines never touch the next row's kicker.
+    c.hline(MARGIN, 772, CONTENT_W, INK)
+    c.text(MARGIN, 782, "MORE TODAY", 2, RED)
+    c.text(WIDTH - MARGIN - text_width("33 STORIES * 6 CONTINENTS", 2),
+           782, "33 STORIES * 6 CONTINENTS", 2, GREY)
+    for i, (kicker, headline, accent) in enumerate(MORE_TODAY):
+        bx = MARGIN + (i % 5) * 195
+        by = 804 + (i // 5) * 48
+        c.text(bx + 4, by + 1, kicker, 1, accent)
+        c.paragraph(bx + 4, by + 10, headline, 180, 2, INK, leading=16)
 
     # Footer.
-    c.text_centred(WIDTH // 2, 984,
-                   "ALL STORIES REPORTED SUNDAY 29 NOVEMBER 2026", 2, INK)
-    c.text_centred(WIDTH // 2, 1004,
-                   "SOURCES: REUTERS, BBC, THE NEW YORK TIMES, THE HINDU, EFE, ANSA",
+    c.text_centred(WIDTH // 2, 996,
+                   "ALL STORIES REPORTED 29 NOV 2026 * SOURCES: REUTERS, BBC, NYT, "
+                   "THE HINDU, EFE, ANSA, AP, AFP, ABC",
                    1, GREY)
     return c
 
